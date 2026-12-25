@@ -3,8 +3,8 @@ import validateRaw from '../../validate.ts?raw';
 import validateTestRaw from '../../validate.test.ts?raw';
 import readmeRaw from '../../README.md?raw';
 import gistRaw from '../../gist/intl-postal-regex.ts?raw';
-import repoPackageRaw from '../../repo-package.json?raw';
 import licenseRaw from '../../LICENSE?raw';
+import { buildZipArchive, triggerBinaryDownload } from './zip';
 
 export type RepoFileId =
   | 'README.md'
@@ -24,6 +24,45 @@ export interface RepoFileDescriptor {
   summary: string;
   content: string;
 }
+
+const STANDALONE_PACKAGE_JSON = JSON.stringify(
+  {
+    name: 'intl-postal-regex',
+    version: '1.0.0',
+    description: 'Zero-dependency postal code regex & TypeScript validator for 32 countries',
+    type: 'module',
+    main: './validate.ts',
+    exports: {
+      '.': './validate.ts',
+      './patterns.json': './patterns.json',
+    },
+    files: [
+      'README.md',
+      'patterns.json',
+      'validate.ts',
+      'validate.test.ts',
+      'gist/intl-postal-regex.ts',
+      'LICENSE',
+    ],
+    scripts: {
+      test: 'tsx --test validate.test.ts',
+    },
+    keywords: [
+      'regex',
+      'postal-code',
+      'validation',
+      'typescript',
+      'checkout',
+      'qa',
+      'ecommerce',
+      'i18n',
+    ],
+    license: 'MIT',
+    homepage: 'https://globaladdressgen.com/guides/postal-code-regex',
+  },
+  null,
+  2
+) + '\n';
 
 export const REPO_FILES: RepoFileDescriptor[] = [
   {
@@ -86,8 +125,8 @@ export const REPO_FILES: RepoFileDescriptor[] = [
     downloadName: 'package.json',
     language: 'JSON',
     mimeType: 'application/json;charset=utf-8',
-    summary: '用于独立工具库仓库的精简 package.json（与 GitHub About 描述、Website、Topics 对齐）。',
-    content: repoPackageRaw,
+    summary: '独立工具库的精简 package.json（仅引用本仓库文件，不依赖多余构建配置）。',
+    content: STANDALONE_PACKAGE_JSON,
   },
 ];
 
@@ -130,4 +169,18 @@ export function triggerTextDownload(filename: string, content: string, mimeType:
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
+}
+
+/**
+ * Package strictly the 7 standalone library files (no website source files)
+ * into a ready-to-push ZIP archive.
+ */
+export function downloadCleanRepoZip() {
+  const bytes = buildZipArchive(
+    REPO_FILES.map((file) => ({
+      path: file.id,
+      content: file.content,
+    }))
+  );
+  triggerBinaryDownload(`${REPO_META.name}.zip`, bytes, 'application/zip');
 }

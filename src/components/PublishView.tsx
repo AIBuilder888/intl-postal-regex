@@ -4,22 +4,18 @@ import {
   REFERENCE_LINKS,
   REPO_FILES,
   REPO_META,
+  downloadCleanRepoZip,
   triggerTextDownload,
 } from '../lib/repoFiles';
 import { CopyButton } from './CopyButton';
 
 const TOPICS_CSV = GITHUB_TOPICS.join(',');
 
-const EXPORT_CLEAN_REPO_CMD = [
-  `mkdir -p ../${REPO_META.name}/gist`,
-  `cp LICENSE README.md patterns.json validate.ts validate.test.ts ../${REPO_META.name}/`,
-  `cp repo-package.json ../${REPO_META.name}/package.json`,
-  `cp gist/intl-postal-regex.ts ../${REPO_META.name}/gist/intl-postal-regex.ts`,
-].join('\n');
+const UNZIP_CLEAN_REPO_CMD = `unzip ${REPO_META.name}.zip -d ${REPO_META.name}`;
 
 const GH_REPO_ABOUT_CMD = `gh repo edit --description "${REPO_META.description}" --homepage "${REPO_META.homepage}" --add-topic ${TOPICS_CSV}`;
 
-const GH_CREATE_CLEAN_REPO_CMD = `cd ../${REPO_META.name} && git init -b main && git add . && git commit -m "chore: initial release" && gh repo create ${REPO_META.name} --public --source=. --push`;
+const GH_CREATE_CLEAN_REPO_CMD = `cd ${REPO_META.name} && git init -b main && git add . && git commit -m "chore: initial release" && gh repo create ${REPO_META.name} --public --source=. --push`;
 
 const CREATE_GIST_CMD = `gh gist create gist/intl-postal-regex.ts --public -d "${REPO_META.description}"`;
 
@@ -95,13 +91,23 @@ export function PublishView() {
 
       {/* Clean Repo File Separation */}
       <section className="space-y-4">
-        <div className="space-y-1">
-          <h2 className="text-base font-semibold text-[#0F172A]">
-            纯净工具库仅保留这 7 个文件（与网站源码隔离）
-          </h2>
-          <p className="text-xs text-[#475569]">
-            不要把 <code className="font-mono bg-[#F1F5F9] px-1 rounded">src/</code>、<code className="font-mono bg-[#F1F5F9] px-1 rounded">index.html</code>、<code className="font-mono bg-[#F1F5F9] px-1 rounded">vite.config.ts</code>、<code className="font-mono bg-[#F1F5F9] px-1 rounded">metadata.json</code>、<code className="font-mono bg-[#F1F5F9] px-1 rounded">.env.example</code> 或双份 <code className="font-mono bg-[#F1F5F9] px-1 rounded">package.json</code> 一起推送到公开工具库。
-          </p>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold text-[#0F172A]">
+              纯净工具库仅保留这 7 个文件（零多余文件）
+            </h2>
+            <p className="text-xs text-[#475569]">
+              已剔除 <code className="font-mono bg-[#F1F5F9] px-1 rounded">repo-package.json</code>，并将独立清单直接封装进 ZIP 内的 <code className="font-mono bg-[#F1F5F9] px-1 rounded">package.json</code>。ZIP 内不包含任何网站源码。
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={downloadCleanRepoZip}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] rounded-md hover:bg-[#1E40AF] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            一键下载纯净 7 文件 ZIP
+          </button>
         </div>
 
         <div className="bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
@@ -148,16 +154,16 @@ export function PublishView() {
         <div className="bg-white border border-[#E2E8F0] rounded-lg divide-y divide-[#E2E8F0]">
           {[
             {
-              step: '01. 运行单元测试确认全部正则通过',
-              cmd: RUN_TEST_CMD,
+              step: '01. 下载上方 ZIP 并解压出纯净的 7 文件目录',
+              cmd: UNZIP_CLEAN_REPO_CMD,
             },
             {
-              step: '02. 仅复制 7 个工具文件到独立目录（排除网站源码）',
-              cmd: EXPORT_CLEAN_REPO_CMD,
-            },
-            {
-              step: '03. 创建并推送独立的 intl-postal-regex 公开仓库',
+              step: '02. 进入目录并推送独立的 intl-postal-regex 公开仓库',
               cmd: GH_CREATE_CLEAN_REPO_CMD,
+            },
+            {
+              step: '03. 运行单元测试确认全部正则通过',
+              cmd: RUN_TEST_CMD,
             },
             {
               step: '04. 批量设置 Description、Website 与 Topics',

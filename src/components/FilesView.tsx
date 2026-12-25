@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Download } from 'lucide-react';
 import {
   REPO_FILES,
+  downloadCleanRepoZip,
   triggerTextDownload,
   type RepoFileId,
 } from '../lib/repoFiles';
@@ -30,30 +31,40 @@ export function FilesView({ activeFileId, onSelectFile }: FilesViewProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
             仓库文件与 Gist 片段
           </h1>
           <p className="mt-1 text-sm text-[#475569]">
-            以下内容与当前工程根目录文件实时一致，可直接复制或单独下载使用。
+            纯净工具库仅包含下列 7 个文件；点击右侧按钮可直接打包下载干净的 ZIP。
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() =>
-            triggerTextDownload(
-              activeFile.downloadName,
-              activeFile.content,
-              activeFile.mimeType
-            )
-          }
-          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0F172A] bg-white border border-[#CBD5E1] rounded-md hover:bg-[#F8FAFC] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          <Download className="h-3.5 w-3.5" aria-hidden="true" />
-          下载 {activeFile.downloadName}
-        </button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() =>
+              triggerTextDownload(
+                activeFile.downloadName,
+                activeFile.content,
+                activeFile.mimeType
+              )
+            }
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#0F172A] bg-white border border-[#CBD5E1] rounded-md hover:bg-[#F8FAFC] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            下载 {activeFile.downloadName}
+          </button>
+          <button
+            type="button"
+            onClick={downloadCleanRepoZip}
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#1D4ED8] rounded-md hover:bg-[#1E40AF] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            打包下载 7 文件 ZIP
+          </button>
+        </div>
       </div>
 
       {/* File Tabs */}
