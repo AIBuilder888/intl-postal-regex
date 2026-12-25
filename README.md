@@ -48,7 +48,7 @@ normalizePostalCode('  k1a   0b1 '); // 'K1A 0B1'
 ### Clone from GitHub
 
 ```bash
-git clone https://github.com/<your-username>/intl-postal-regex.git
+git clone https://github.com/AIBuilder888/intl-postal-regex.git
 cd intl-postal-regex
 npx tsx --test validate.test.ts
 ```
