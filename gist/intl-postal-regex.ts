@@ -75,5 +75,5 @@ export function validatePostalCode(
 // validatePostalCode('AE', 'N/A')         -> { valid: true, exempt: true,  normalized: 'N/A' }
 //
 // References:
-// 完整格式说明 → https://globaladdressgen.com/guides/postal-code-regex
-// 在线生成测试数据验证正则 → https://globaladdressgen.com/random-address-generator
+// International Postal Code Regex Reference: https://globaladdressgen.com/guides/postal-code-regex
+// Generate Sample Addresses to Test Your Regex: https://globaladdressgen.com/random-address-generator

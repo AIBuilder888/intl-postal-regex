@@ -1,39 +1,36 @@
-import { ExternalLink } from 'lucide-react';
+import { Download, ExternalLink } from 'lucide-react';
 import {
   GITHUB_TOPICS,
   REFERENCE_LINKS,
   REPO_FILES,
+  REPO_META,
   triggerTextDownload,
 } from '../lib/repoFiles';
 import { CopyButton } from './CopyButton';
 
 const TOPICS_CSV = GITHUB_TOPICS.join(',');
-const REPO_CREATE_CMD = `gh repo create intl-postal-regex --public --source=. --push`;
-const ADD_TOPICS_CMD = `gh repo edit --add-topic ${TOPICS_CSV}`;
-const CREATE_GIST_CMD = `gh gist create gist/intl-postal-regex.ts --public -d "intl-postal-regex: lightweight TypeScript postal code validator (20+ countries + HK/AE exemptions)"`;
+
+const EXPORT_CLEAN_REPO_CMD = [
+  `mkdir -p ../${REPO_META.name}/gist`,
+  `cp LICENSE README.md patterns.json validate.ts validate.test.ts ../${REPO_META.name}/`,
+  `cp repo-package.json ../${REPO_META.name}/package.json`,
+  `cp gist/intl-postal-regex.ts ../${REPO_META.name}/gist/intl-postal-regex.ts`,
+].join('\n');
+
+const GH_REPO_ABOUT_CMD = `gh repo edit --description "${REPO_META.description}" --homepage "${REPO_META.homepage}" --add-topic ${TOPICS_CSV}`;
+
+const GH_CREATE_CLEAN_REPO_CMD = `cd ../${REPO_META.name} && git init -b main && git add . && git commit -m "chore: initial release" && gh repo create ${REPO_META.name} --public --source=. --push`;
+
+const CREATE_GIST_CMD = `gh gist create gist/intl-postal-regex.ts --public -d "${REPO_META.description}"`;
+
 const RUN_TEST_CMD = `npx tsx --test validate.test.ts`;
 
-const PITFALL_NOTES = [
-  {
-    index: '01',
-    title: '保留前导零',
-    body: '美国东北部（02138）、新加坡（018956）、意大利（00100）、日本北海道（060-0001）、德国东部（01067）等大量邮编以 0 开头。数据库与 JSON 必须用 string 类型存储。',
-  },
-  {
-    index: '02',
-    title: '禁用数字输入框',
-    body: '结账页严禁使用 <input type="number">，否则会自动吞掉前导零、拦截英文字母与连字符，还会因鼠标滚轮误改数值。应使用 type="text" inputmode="text"。',
-  },
-  {
-    index: '03',
-    title: '先做归一化再匹配',
-    body: '移动端输入法常附带尾随空格，英/加/荷/爱用户也常输入小写字母。校验前统一执行 .trim().toUpperCase().replace(/\\s+/g, " ")。',
-  },
-  {
-    index: '04',
-    title: '放行免邮编地区',
-    body: '中国香港（HK）、阿联酋（AE）、中国澳门（MO）、卡塔尔（QA）不使用强制邮编。表单应设为选填或动态隐藏，避免严格正则拦截真实下单。',
-  },
+const ABOUT_FIELDS = [
+  { label: 'Repository name', value: REPO_META.name, hint: '建议与 README 标题保持一致，比通用站点名更易被搜到' },
+  { label: 'Description', value: REPO_META.description, hint: '一句话说清功能，不要填裸网址' },
+  { label: 'Website (Homepage)', value: REPO_META.homepage, hint: '放在 GitHub 右侧 About 的 Website 栏' },
+  { label: 'Topics', value: TOPICS_CSV, hint: '填入仓库 Topics 栏（空格或逗号分隔）' },
+  { label: 'License', value: `${REPO_META.license} (已生成根目录 LICENSE)`, hint: '明确开源许可协议，开发者才敢直接复制商用', copyValue: REPO_META.license },
 ];
 
 export function PublishView() {
@@ -43,58 +40,131 @@ export function PublishView() {
     <div className="space-y-8">
       <div className="border-b border-[#E2E8F0] pb-6">
         <h1 className="text-2xl font-bold tracking-tight text-[#0F172A]">
-          GitHub 仓库与 Gist 发布清单
+          GitHub About 与纯净仓库分离清单
         </h1>
-        <p className="mt-1.5 text-sm text-[#475569] max-w-2xl">
-          当前仓库已包含全部可直接 npm 或复制使用的源文件。同步到 GitHub 后，按下列命令一键打上 topics 并创建精简版 Gist。
+        <p className="mt-1.5 text-sm text-[#475569] max-w-3xl">
+          <code className="font-mono text-xs bg-[#F1F5F9] px-1.5 py-0.5 rounded">README.md</code> 已改为干净的英文正式版（不含内部操作草稿、不含未发布的 <code className="font-mono text-xs bg-[#F1F5F9] px-1.5 py-0.5 rounded">npm install</code> 命令、并已补充 <code className="font-mono text-xs bg-[#F1F5F9] px-1.5 py-0.5 rounded">LICENSE</code>）。下面提供正确的 GitHub About 字段与剥离网站源码的步骤。
         </p>
       </div>
 
-      {/* Recommended GitHub Topics */}
-      <section className="bg-white border border-[#E2E8F0] rounded-lg p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* GitHub About Fields */}
+      <section className="bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-[#0F172A]">
-              推荐仓库 Topics
+              GitHub 顶部 About 必填字段
             </h2>
-            <p className="mt-1 text-xs text-[#64748B]">
-              覆盖搜索高意图词：regex、postal-code、validation、checkout、qa 等。
+            <p className="mt-0.5 text-xs text-[#64748B]">
+              逐项复制填入仓库右侧 About 编辑弹窗，或使用下方 <code className="font-mono">gh repo edit</code> 命令一键更新。
             </p>
           </div>
           <CopyButton
-            text={TOPICS_CSV}
-            label="复制 Topics"
-            ariaLabel="复制逗号分隔的 GitHub Topics"
+            text={GH_REPO_ABOUT_CMD}
+            label="复制 gh 一键更新命令"
+            ariaLabel="复制 gh repo edit 一键更新 About 命令"
           />
         </div>
 
-        <div className="text-sm font-mono text-[#0F172A] leading-relaxed bg-[#F8FAFC] border border-[#E2E8F0] rounded-md px-4 py-3">
-          {GITHUB_TOPICS.join('  ·  ')}
+        <div className="divide-y divide-[#F1F5F9]">
+          {ABOUT_FIELDS.map((field) => (
+            <div
+              key={field.label}
+              className="px-6 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span className="text-xs font-semibold text-[#0F172A]">
+                    {field.label}
+                  </span>
+                  <span className="text-xs text-[#64748B]">· {field.hint}</span>
+                </div>
+                <div className="font-mono text-xs text-[#1E293B] break-all">
+                  {field.value}
+                </div>
+              </div>
+              <CopyButton
+                text={field.copyValue ?? field.value}
+                label="复制"
+                ariaLabel={`复制 ${field.label}`}
+                className="self-start sm:self-center"
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Clean Repo File Separation */}
+      <section className="space-y-4">
+        <div className="space-y-1">
+          <h2 className="text-base font-semibold text-[#0F172A]">
+            纯净工具库仅保留这 7 个文件（与网站源码隔离）
+          </h2>
+          <p className="text-xs text-[#475569]">
+            不要把 <code className="font-mono bg-[#F1F5F9] px-1 rounded">src/</code>、<code className="font-mono bg-[#F1F5F9] px-1 rounded">index.html</code>、<code className="font-mono bg-[#F1F5F9] px-1 rounded">vite.config.ts</code>、<code className="font-mono bg-[#F1F5F9] px-1 rounded">metadata.json</code>、<code className="font-mono bg-[#F1F5F9] px-1 rounded">.env.example</code> 或双份 <code className="font-mono bg-[#F1F5F9] px-1 rounded">package.json</code> 一起推送到公开工具库。
+          </p>
+        </div>
+
+        <div className="bg-white border border-[#E2E8F0] rounded-lg overflow-hidden">
+          <div className="divide-y divide-[#F1F5F9]">
+            {REPO_FILES.map((file) => (
+              <div
+                key={file.id}
+                className="px-5 py-3 flex flex-wrap items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <span className="font-mono text-xs font-semibold text-[#0F172A]">
+                    {file.id}
+                  </span>
+                  <span className="ml-2 text-xs text-[#64748B]">
+                    {file.language}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    triggerTextDownload(
+                      file.downloadName,
+                      file.content,
+                      file.mimeType
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#1D4ED8] hover:bg-[#EFF6FF] rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  下载
+                </button>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* CLI Commands */}
       <section className="space-y-4">
         <h2 className="text-base font-semibold text-[#0F172A]">
-          命令行发布步骤（GitHub CLI）
+          命令行发布步骤（独立纯净仓库 + Gist）
         </h2>
 
         <div className="bg-white border border-[#E2E8F0] rounded-lg divide-y divide-[#E2E8F0]">
           {[
             {
-              step: '01. 本地运行单元测试验证全部正则',
+              step: '01. 运行单元测试确认全部正则通过',
               cmd: RUN_TEST_CMD,
             },
             {
-              step: '02. 创建并推送开源仓库 intl-postal-regex',
-              cmd: REPO_CREATE_CMD,
+              step: '02. 仅复制 7 个工具文件到独立目录（排除网站源码）',
+              cmd: EXPORT_CLEAN_REPO_CMD,
             },
             {
-              step: '03. 给仓库批量打上 Topics',
-              cmd: ADD_TOPICS_CMD,
+              step: '03. 创建并推送独立的 intl-postal-regex 公开仓库',
+              cmd: GH_CREATE_CLEAN_REPO_CMD,
             },
             {
-              step: '04. 发布精简版 TypeScript GitHub Gist',
+              step: '04. 批量设置 Description、Website 与 Topics',
+              cmd: GH_REPO_ABOUT_CMD,
+            },
+            {
+              step: '05. 发布精简版 TypeScript GitHub Gist',
               cmd: CREATE_GIST_CMD,
             },
           ].map((item) => (
@@ -146,35 +216,10 @@ export function PublishView() {
         )}
       </section>
 
-      {/* Common Pitfalls Summary */}
-      <section className="space-y-4">
-        <h2 className="text-base font-semibold text-[#0F172A]">
-          README 已收录的常见坑说明
-        </h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          {PITFALL_NOTES.map((item) => (
-            <div
-              key={item.index}
-              className="bg-white border border-[#E2E8F0] rounded-lg p-5 space-y-1.5"
-            >
-              <div className="text-xs font-mono text-[#64748B] tabular-nums">
-                {item.index}
-              </div>
-              <h3 className="text-sm font-semibold text-[#0F172A]">
-                {item.title}
-              </h3>
-              <p className="text-xs leading-relaxed text-[#475569]">
-                {item.body}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* Links included in README & Gist */}
       <section className="bg-white border border-[#E2E8F0] rounded-lg p-6 space-y-3">
         <h2 className="text-base font-semibold text-[#0F172A]">
-          已写入 README.md 与 Gist 注释的参考链接
+          README.md 与 Gist 中使用的规范锚文本链接
         </h2>
         <ul className="space-y-2.5 text-sm">
           <li>
@@ -184,7 +229,7 @@ export function PublishView() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-[#1D4ED8] hover:underline font-medium break-all"
             >
-              <span>{REFERENCE_LINKS.guide.label} → {REFERENCE_LINKS.guide.url}</span>
+              <span>{REFERENCE_LINKS.guide.label}</span>
               <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </a>
           </li>
@@ -195,7 +240,7 @@ export function PublishView() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-[#1D4ED8] hover:underline font-medium break-all"
             >
-              <span>{REFERENCE_LINKS.generator.label} → {REFERENCE_LINKS.generator.url}</span>
+              <span>{REFERENCE_LINKS.generator.label}</span>
               <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </a>
           </li>

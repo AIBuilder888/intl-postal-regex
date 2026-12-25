@@ -4,13 +4,15 @@ import validateTestRaw from '../../validate.test.ts?raw';
 import readmeRaw from '../../README.md?raw';
 import gistRaw from '../../gist/intl-postal-regex.ts?raw';
 import repoPackageRaw from '../../repo-package.json?raw';
+import licenseRaw from '../../LICENSE?raw';
 
 export type RepoFileId =
+  | 'README.md'
   | 'patterns.json'
   | 'validate.ts'
   | 'validate.test.ts'
-  | 'README.md'
   | 'gist/intl-postal-regex.ts'
+  | 'LICENSE'
   | 'package.json';
 
 export interface RepoFileDescriptor {
@@ -24,6 +26,15 @@ export interface RepoFileDescriptor {
 }
 
 export const REPO_FILES: RepoFileDescriptor[] = [
+  {
+    id: 'README.md',
+    label: 'README.md',
+    downloadName: 'README.md',
+    language: 'Markdown',
+    mimeType: 'text/markdown;charset=utf-8',
+    summary: '干净的英文正式版 README：不含内部草稿指令，采用直接复制/GitHub 克隆说明与规范锚文本外链。',
+    content: readmeRaw,
+  },
   {
     id: 'patterns.json',
     label: 'patterns.json',
@@ -52,22 +63,22 @@ export const REPO_FILES: RepoFileDescriptor[] = [
     content: validateTestRaw,
   },
   {
-    id: 'README.md',
-    label: 'README.md',
-    downloadName: 'README.md',
-    language: 'Markdown',
-    mimeType: 'text/markdown;charset=utf-8',
-    summary: '完整使用说明、结账常见坑（前导零丢失、禁用 number 输入框等）、topics 与参考链接。',
-    content: readmeRaw,
-  },
-  {
     id: 'gist/intl-postal-regex.ts',
     label: 'Gist 精简版',
     downloadName: 'intl-postal-regex.ts',
     language: 'TypeScript',
     mimeType: 'text/typescript;charset=utf-8',
-    summary: '单文件精简版 TypeScript 代码片段，含 26 个主流国家正则、免邮编处理与双链接注释，可直接创建 GitHub Gist。',
+    summary: '单文件精简版 TypeScript 代码片段，含 26 个主流国家正则、免邮编处理与英文参考链接注释。',
     content: gistRaw,
+  },
+  {
+    id: 'LICENSE',
+    label: 'LICENSE',
+    downloadName: 'LICENSE',
+    language: 'Text',
+    mimeType: 'text/plain;charset=utf-8',
+    summary: '标准 MIT 开源协议，方便开发者放心复制与商用。',
+    content: licenseRaw,
   },
   {
     id: 'package.json',
@@ -75,31 +86,36 @@ export const REPO_FILES: RepoFileDescriptor[] = [
     downloadName: 'package.json',
     language: 'JSON',
     mimeType: 'application/json;charset=utf-8',
-    summary: '用于直接 npm publish 的轻量清单文件（含 keywords 与 exports 配置）。',
+    summary: '用于独立工具库仓库的精简 package.json（与 GitHub About 描述、Website、Topics 对齐）。',
     content: repoPackageRaw,
   },
 ];
+
+export const REPO_META = {
+  name: 'intl-postal-regex',
+  description: 'Zero-dependency postal code regex & TypeScript validator for 32 countries',
+  homepage: 'https://globaladdressgen.com/guides/postal-code-regex',
+  license: 'MIT',
+};
 
 export const GITHUB_TOPICS = [
   'regex',
   'postal-code',
   'validation',
+  'typescript',
   'checkout',
   'qa',
-  'address',
   'ecommerce',
-  'typescript',
   'i18n',
-  'zero-dependency',
 ];
 
 export const REFERENCE_LINKS = {
   guide: {
-    label: '完整格式说明',
+    label: 'International Postal Code Regex Reference',
     url: 'https://globaladdressgen.com/guides/postal-code-regex',
   },
   generator: {
-    label: '在线生成测试数据验证正则',
+    label: 'Generate Sample Addresses to Test Your Regex',
     url: 'https://globaladdressgen.com/random-address-generator',
   },
 };

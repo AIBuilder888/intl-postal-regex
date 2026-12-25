@@ -137,7 +137,7 @@ export function PlaygroundView({
             <code className="font-mono text-[13px] text-[#0F172A] bg-[#F1F5F9] px-1.5 py-0.5 rounded">
               .trim().toUpperCase()
             </code>{' '}
-            的 TypeScript 校验器与单元测试，可直接 npm 或复制使用。
+            的 TypeScript 校验器与单元测试，可直接复制或从 GitHub 克隆使用。
           </p>
         </div>
 

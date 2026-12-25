@@ -1,7 +1,7 @@
 {
   "name": "intl-postal-regex",
   "version": "1.0.0",
-  "description": "Zero-dependency international postal code regex patterns and TypeScript validator (32 countries, including HK/AE/MO/QA exemptions).",
+  "description": "Zero-dependency postal code regex & TypeScript validator for 32 countries",
   "type": "module",
   "main": "./dist/validate.js",
   "types": "./dist/validate.d.ts",
@@ -25,14 +25,13 @@
   "keywords": [
     "regex",
     "postal-code",
-    "zip-code",
     "validation",
+    "typescript",
     "checkout",
     "qa",
-    "address",
     "ecommerce",
-    "typescript",
     "i18n",
+    "address",
     "zero-dependency"
   ],
   "license": "MIT",
