@@ -1,0 +1,6 @@
+{
+  "name": "intl-postal-regex",
+  "description": "Lightweight open-source international postal code regex collection, zero-dependency TypeScript validator, unit tests, README, and GitHub Gist snippet covering 32 countries including exempt regions like HK and AE.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

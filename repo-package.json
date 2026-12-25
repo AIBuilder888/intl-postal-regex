@@ -1,0 +1,40 @@
+{
+  "name": "intl-postal-regex",
+  "version": "1.0.0",
+  "description": "Zero-dependency international postal code regex patterns and TypeScript validator (32 countries, including HK/AE/MO/QA exemptions).",
+  "type": "module",
+  "main": "./dist/validate.js",
+  "types": "./dist/validate.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/validate.d.ts",
+      "import": "./dist/validate.js"
+    },
+    "./patterns.json": "./patterns.json"
+  },
+  "files": [
+    "dist",
+    "patterns.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "tsx --test validate.test.ts"
+  },
+  "keywords": [
+    "regex",
+    "postal-code",
+    "zip-code",
+    "validation",
+    "checkout",
+    "qa",
+    "address",
+    "ecommerce",
+    "typescript",
+    "i18n",
+    "zero-dependency"
+  ],
+  "license": "MIT",
+  "homepage": "https://globaladdressgen.com/guides/postal-code-regex"
+}
